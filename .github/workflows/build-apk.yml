@@ -17,8 +17,16 @@ jobs:
           java-version: "17"
           distribution: temurin
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # ubuntu-latest already ships an Android SDK at $ANDROID_HOME.
+      # The previous step (android-actions/setup-android@v3) failed here
+      # with "Failed to find package 'tools'" / "sdkmanager failed with
+      # exit code 1", so it is removed. Only make sure API 34 is present.
+      - name: Ensure Android platform 34 is installed
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/cmdline-tools" || true
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v3
